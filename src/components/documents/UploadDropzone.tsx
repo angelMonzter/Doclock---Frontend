@@ -60,8 +60,7 @@ export function UploadDropzone({
         Seleccionar archivos
       </Button>
       <span>
-        {policy.extensions.join(', ').toUpperCase()} · Hasta{' '}
-        {formatBytes(policy.maxBytes)} por archivo
+        Hasta {formatBytes(policy.maxBytes)} por archivo
       </span>
     </div>
   );

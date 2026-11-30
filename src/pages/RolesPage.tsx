@@ -1,3 +1,4 @@
+import { DeactivateRecord } from '@/components/administration/DeactivateRecord';
 import { Pagination } from '@/components/ui/Pagination';
 //code mode control: consulta y guardado reales manteniendo la composición visual.
 import { Plus } from 'lucide-react';
@@ -44,6 +45,14 @@ export function RolesPage() {
 
   const columns: DataTableColumn<AdminRecord>[] = [
     {
+      id: 'maximo_archivo_bytes',
+      header: 'Máximo por archivo',
+      cell: (record) =>
+        record.values.maximo_archivo_bytes
+          ? `${Number(record.values.maximo_archivo_bytes) / 1_000_000_000} GB`
+          : 'Heredado del sistema',
+    },
+    {
       id: 'nombre',
       header: 'Nombre',
       cell: (record) => display(record, 'nombre'),
@@ -64,20 +73,28 @@ export function RolesPage() {
       id: 'actions',
       header: 'Acciones',
       cell: (record) => (
-        <Button
-          id={'admin-edit-' + record.id}
-          disabled={!canWrite || record.id === currentRoleId}
-          variant="ghost"
-          title={
-            record.id === currentRoleId
-              ? 'Otro administrador debe modificar el rol que estás usando'
-              : undefined
-          }
-          aria-label={'Editar ' + display(record, 'nombre')}
-          onClick={(event) => open(record, event.currentTarget.id)}
-        >
-          Editar
-        </Button>
+        <>
+          <Button
+            id={'admin-edit-' + record.id}
+            disabled={!canWrite || record.id === currentRoleId}
+            variant="ghost"
+            title={
+              record.id === currentRoleId
+                ? 'Otro administrador debe modificar el rol que estás usando'
+                : undefined
+            }
+            aria-label={'Editar ' + display(record, 'nombre')}
+            onClick={(event) => open(record, event.currentTarget.id)}
+          >
+            Editar
+          </Button>
+          <DeactivateRecord
+            module="roles"
+            record={record}
+            name={display(record, 'nombre')}
+            disabled={record.id === currentRoleId}
+          />
+        </>
       ),
     },
   ];

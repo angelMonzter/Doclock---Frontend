@@ -50,7 +50,7 @@
   accent-color: var(--primary);
   flex-shrink: 0;
 }
-.admin-fields input[type="color"] {
+.admin-fields input[type='color'] {
   padding: 5px;
   min-height: 48px;
 }
@@ -157,4 +157,12 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.delete-confirmation {
+  min-width: 0;
+  max-width: 25rem;
+  white-space: normal;
+  padding: 1rem;
+  background: var(--surface-subtle);
 }

@@ -20,12 +20,15 @@ export function FolderActions({
 }) {
   const { user } = useAuth();
   const canManage = Boolean(user?.permissions.puede_gestionar_carpetas);
+  const canDelete =
+    canManage && Boolean(user?.permissions.puede_eliminar_archivos);
   const [draft, setDraft] = useState(folder);
   const [confirm, setConfirm] = useState(false);
   const action = useDocumentAction(async (operation: 'save' | 'delete') => {
     if (!canManage) return;
     if (operation === 'save') await repositoryService.updateFolder(draft);
-    else await documentActionsService.remove('carpetas', folder.id);
+    else if (canDelete)
+      await documentActionsService.remove('carpetas', folder.id);
   });
   return (
     <details className="panel">
@@ -87,7 +90,7 @@ export function FolderActions({
           Solo pueden enviarse a papelera carpetas vacías.
           <div className="form-actions">
             <Button
-              disabled={action.isPending || !canManage}
+              disabled={action.isPending || !canDelete}
               onClick={() => action.mutate('delete')}
             >
               Confirmar envío a papelera
@@ -104,7 +107,7 @@ export function FolderActions({
       ) : (
         <Button
           variant="ghost"
-          disabled={action.isPending || !canManage}
+          disabled={action.isPending || !canDelete}
           onClick={() => setConfirm(true)}
         >
           Enviar carpeta a papelera

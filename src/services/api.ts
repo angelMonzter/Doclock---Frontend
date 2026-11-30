@@ -24,7 +24,11 @@ export async function apiRequest<T>(
   const token = authenticated ? getToken() : null;
   const headers = new Headers(init.headers);
   //code mode S3: el navegador define el boundary de multipart/form-data.
-  if (init.body && !(init.body instanceof FormData))
+  if (
+    init.body &&
+    !(init.body instanceof FormData) &&
+    !headers.has('Content-Type')
+  )
     headers.set('Content-Type', 'application/json');
   if (token) headers.set('Authorization', `Bearer ${token}`);
 

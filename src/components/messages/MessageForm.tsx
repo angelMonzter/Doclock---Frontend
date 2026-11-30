@@ -1,3 +1,4 @@
+import { useAuth } from '@/providers/AuthProvider';
 import { TextField } from '@/components/ui/TextField';
 import { TextareaField } from '@/components/ui/TextareaField';
 import { SelectField } from '@/components/ui/SelectField';
@@ -12,11 +13,8 @@ export type MessageFormProps = {
   onSaved: () => void;
 };
 
-export function MessageForm({
-  record,
-  onClose,
-  onSaved,
-}: MessageFormProps) {
+export function MessageForm({ record, onClose, onSaved }: MessageFormProps) {
+  const { user } = useAuth();
   const { values, setValue, mutation } = useAdministrationForm(
     'messages',
     record,
@@ -128,6 +126,10 @@ export function MessageForm({
       />
       <CheckboxField
         id="admin-messages-activo"
+        disabled={
+          Boolean(record?.values.activo) &&
+          !user?.permissions.puede_eliminar_archivos
+        }
         label="Activo"
         containerClassName="admin-checkbox"
         checked={Boolean(values.activo)}

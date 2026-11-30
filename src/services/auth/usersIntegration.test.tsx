@@ -79,7 +79,10 @@ beforeEach(() => {
           token: 'token-real-simulado',
           perfil: {
             ...admin,
-            permisos: { puede_gestionar_usuarios: permission },
+            permisos: {
+              puede_gestionar_usuarios: permission,
+              puede_eliminar_archivos: permission,
+            },
           },
         });
       }
@@ -88,7 +91,11 @@ beforeEach(() => {
         'Bearer token-real-simulado',
       );
       if (path === '/auth/me')
-        return reply({ ...admin, puede_gestionar_usuarios: permission });
+        return reply({
+          ...admin,
+          puede_gestionar_usuarios: permission,
+          puede_eliminar_archivos: permission,
+        });
       if (path === '/configuracion/archivos/uso')
         return reply({
           bytes_utilizados: 0,
@@ -130,7 +137,7 @@ beforeEach(() => {
           (record) => record.id_usuario === path.split('/')[2],
         )!;
         if (method === 'PATCH') Object.assign(row, body);
-        if (method === 'DELETE') row.activo = 0;
+        if (method === 'DELETE') records.splice(records.indexOf(row), 1);
         return reply({ msg: 'Usuario actualizado' });
       }
       throw new Error('Ruta inesperada: ' + path);
@@ -293,16 +300,10 @@ describe('login y usuarios reales', () => {
     const patch = requests.find((request) => request.method === 'PATCH')!;
     expect(patch.body).not.toHaveProperty('password');
     expect(patch.body).not.toHaveProperty('sid_rol');
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-    await user.click(
-      screen.getByRole('button', { name: 'Desactivar Ana Editada' }),
-    );
-    await waitFor(() =>
-      expect(
-        screen.queryByRole('button', { name: 'Desactivar Ana Editada' }),
-      ).toBeNull(),
-    );
-    expect(requests.some((request) => request.method === 'DELETE')).toBe(true);
+    await user.click(screen.getByRole('button', { name: 'Editar Ana Editada' }));
+    await user.click(screen.getByLabelText('Activo'));
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await screen.findByRole('button', { name: 'Editar Ana Editada' });
     const row = screen
       .getByRole('button', { name: 'Editar Ana Editada' })
       .closest('tr')!;
@@ -312,7 +313,21 @@ describe('login y usuarios reales', () => {
     );
     await user.click(screen.getByLabelText('Activo'));
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
-    await screen.findByRole('button', { name: 'Desactivar Ana Editada' });
+    await screen.findByRole('button', { name: 'Eliminar Ana Editada' });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await user.click(
+      screen.getByRole('button', { name: 'Eliminar Ana Editada' }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Confirmar eliminación' }),
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Eliminar Ana Editada' }),
+      ).toBeNull(),
+    );
+    expect(requests.some((request) => request.method === 'DELETE')).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Editar Ana Editada' })).toBeNull();
   });
 
   it('conserva datos y enfoca el error si la API rechaza el guardado', async () => {

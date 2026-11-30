@@ -89,7 +89,11 @@ export function UserForm({ record, roles, onClose, onSaved }: UserFormProps) {
         label="Activo"
         containerClassName="admin-checkbox"
         checked={Boolean(values.activo)}
-        disabled={ownAccount}
+        disabled={
+          ownAccount ||
+          (Boolean(record?.values.activo) &&
+            !user?.permissions.puede_eliminar_archivos)
+        }
         onChange={(event) => setValue('activo', event.target.checked)}
       />
     </AdministrationFormFrame>

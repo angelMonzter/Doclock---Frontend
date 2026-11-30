@@ -1,4 +1,6 @@
 //code mode control: formulario existente conectado a su endpoint real.
+import { SelectField } from '@/components/ui/SelectField';
+import { useAuth } from '@/providers/AuthProvider';
 import { TextField } from '@/components/ui/TextField';
 import { TextareaField } from '@/components/ui/TextareaField';
 import { CheckboxField } from '@/components/ui/CheckboxField';
@@ -13,6 +15,7 @@ export type RoleFormProps = {
 };
 
 export function RoleForm({ record, onClose, onSaved }: RoleFormProps) {
+  const { user } = useAuth();
   const { values, setValue, mutation } = useControlForm(
     'roles',
     record,
@@ -37,6 +40,28 @@ export function RoleForm({ record, onClose, onSaved }: RoleFormProps) {
         required
         maxLength={50}
       />
+      <SelectField
+        label="Tamaño máximo por archivo"
+        value={String(values.maximo_archivo_bytes ?? '')}
+        onChange={(event) =>
+          setValue('maximo_archivo_bytes', event.target.value)
+        }
+        disabled={!values.puede_subir_archivos && !values.puede_editar_archivos}
+      >
+        <option value="">Heredar límite actual del sistema</option>
+        {[3_000_000_000, 2_000_000_000, 1_000_000_000, 100_000_000].map(
+          (bytes) => (
+            <option key={bytes} value={bytes}>
+              {bytes === 100_000_000 ? '100 MB' : `${bytes / 1_000_000_000} GB`}{' '}
+              por archivo
+            </option>
+          ),
+        )}
+      </SelectField>
+      <p className="muted-text admin-wide">
+        Se aplica el menor límite entre este rol y el sistema. 1 GB equivale a
+        1,000 MB. La capacidad total se configura por separado.
+      </p>
       <TextareaField
         id="admin-roles-descripcion"
         label="Descripción"
@@ -74,7 +99,7 @@ export function RoleForm({ record, onClose, onSaved }: RoleFormProps) {
       />
       <CheckboxField
         id="admin-roles-puede_eliminar_archivos"
-        label="Eliminar archivos"
+        label="Eliminar registros"
         containerClassName="admin-checkbox"
         checked={Boolean(values.puede_eliminar_archivos)}
         onChange={(event) =>
@@ -117,6 +142,11 @@ export function RoleForm({ record, onClose, onSaved }: RoleFormProps) {
           setValue('puede_ver_historial', event.target.checked)
         }
       />
+      <p className="muted-text admin-wide">
+        Eliminar registros permite eliminar archivos, carpetas y registros de
+        las tablas. Se conservan los permisos de acceso y gestión de cada módulo
+        y su historial.
+      </p>
       <CheckboxField
         id="admin-roles-puede_vaciar_papelera"
         label="Vaciar papelera (eliminación definitiva)"
@@ -133,6 +163,10 @@ export function RoleForm({ record, onClose, onSaved }: RoleFormProps) {
       {/* El permiso de configuración se conserva en values, pero no se edita aquí. */}
       <CheckboxField
         id="admin-roles-activo"
+        disabled={
+          Boolean(record?.values.activo) &&
+          !user?.permissions.puede_eliminar_archivos
+        }
         label="Activo"
         containerClassName="admin-checkbox"
         checked={Boolean(values.activo)}

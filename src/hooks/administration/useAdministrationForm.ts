@@ -7,6 +7,7 @@ import {
 } from '@/services/administration/mockAdministrationService';
 import { useAuth } from '@/providers/AuthProvider';
 import type { AdminRecord, FieldValue, ModuleId } from '@/types/administration';
+import { deactivationPermissions } from '@/services/administration/deactivationService';
 
 export function useAdministrationForm(
   module: ModuleId,
@@ -19,13 +20,23 @@ export function useAdministrationForm(
   const client = useQueryClient();
   const { user } = useAuth();
   const mutation = useMutation({
-    mutationFn: () =>
-      administrationService.save(
+    mutationFn: () => {
+      const permission =
+        deactivationPermissions[module as keyof typeof deactivationPermissions];
+      if (
+        record?.values.activo &&
+        !values.activo &&
+        permission &&
+        !user?.permissions[permission]
+      )
+        throw new Error('Tu rol no permite eliminar registros de este módulo.');
+      return administrationService.save(
         module,
         values,
         user?.name ?? 'Usuario demo',
         record?.id,
-      ),
+      );
+    },
     onSuccess: async () => {
       await client.invalidateQueries({ queryKey: administrationKey });
       onSaved();

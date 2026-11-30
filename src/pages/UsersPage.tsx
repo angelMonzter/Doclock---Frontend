@@ -1,3 +1,4 @@
+import { DeactivateRecord } from '@/components/administration/DeactivateRecord';
 import { Pagination } from '@/components/ui/Pagination';
 import { Plus } from 'lucide-react';
 import { adminModules } from '@/config/administration';
@@ -18,7 +19,6 @@ export function UsersPage() {
   const {
     query,
     canManage,
-    deactivate,
     currentUserId,
     records,
     filtered,
@@ -74,28 +74,15 @@ export function UsersPage() {
             variant="ghost"
             aria-label={'Editar ' + display(record, 'nombre')}
             onClick={(event) => open(record, event.currentTarget.id)}
-            disabled={deactivate.isPending}
           >
             Editar
           </Button>
-          {record.values.activo && (
-            <Button
-              variant="ghost"
-              aria-label={'Desactivar ' + display(record, 'nombre')}
-              disabled={deactivate.isPending || record.id === currentUserId}
-              onClick={() => {
-                if (
-                  window.confirm(
-                    '¿Desactivar a ' + display(record, 'nombre') + '?',
-                  )
-                ) {
-                  deactivate.mutate(record.id);
-                }
-              }}
-            >
-              Desactivar
-            </Button>
-          )}
+          <DeactivateRecord
+            module="users"
+            record={record}
+            name={display(record, 'nombre')}
+            disabled={record.id === currentUserId}
+          />
         </>
       ),
     },
@@ -110,7 +97,7 @@ export function UsersPage() {
           !editing && (
             <Button
               id="admin-create"
-              disabled={!query.data || deactivate.isPending}
+              disabled={!query.data}
               onClick={(event) => open('new', event.currentTarget.id)}
             >
               <Plus size={18} />
@@ -125,9 +112,6 @@ export function UsersPage() {
       </p>
       {saved && (
         <Notice tone="success">Cambios guardados correctamente.</Notice>
-      )}
-      {deactivate.isError && (
-        <Notice tone="error">{deactivate.error.message}</Notice>
       )}
       {query.isPending && (
         <p role="status">

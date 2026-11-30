@@ -28,7 +28,7 @@ export const permissionLabels = {
   puede_ver_archivos: 'Ver archivos',
   puede_subir_archivos: 'Subir archivos',
   puede_editar_archivos: 'Editar archivos',
-  puede_eliminar_archivos: 'Eliminar archivos',
+  puede_eliminar_archivos: 'Eliminar registros',
   puede_vaciar_papelera: 'Vaciar papelera (eliminación definitiva)',
   puede_gestionar_carpetas: 'Gestionar carpetas',
   puede_gestionar_categorias: 'Gestionar categorías',
@@ -79,6 +79,13 @@ export const adminModules: Record<ModuleId, ModuleDefinition> = {
     unique: 'nombre',
     columns: ['nombre', 'descripcion', 'activo'],
     fields: [
+      {
+        key: 'maximo_archivo_bytes',
+        label: 'Máximo por archivo',
+        type: 'number',
+        min: 1,
+        defaultValue: '',
+      },
       { ...name, maxLength: 50 },
       { ...description, maxLength: 255 },
       ...Object.entries(permissionLabels).map(([key, label]): AdminField => ({

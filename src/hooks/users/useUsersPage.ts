@@ -1,11 +1,5 @@
-import { historyKey } from '@/hooks/administration/controlKeys';
 import { useRef, useState } from 'react';
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { usePagination } from '@/hooks/usePagination';
 import { usersService } from '@/services/administration/usersService';
 import { useAuth } from '@/providers/AuthProvider';
@@ -18,7 +12,6 @@ export function useUsersPage() {
   const module = 'users';
   const { user } = useAuth();
   const canManage = Boolean(user?.permissions.puede_gestionar_usuarios);
-  const client = useQueryClient();
   const pagination = usePagination();
   const { search, status } = pagination.request;
   const { setSearch, setStatus } = pagination;
@@ -27,25 +20,6 @@ export function useUsersPage() {
     queryFn: ({ signal }) => usersService.page(pagination.request, signal),
     placeholderData: keepPreviousData,
     enabled: canManage,
-    retry: false,
-  });
-  const deactivate = useMutation({
-    mutationFn: usersService.deactivate,
-    onSuccess: async (_result, id) => {
-      //code mode control: refresca el historial real después de cambiar usuarios.
-      await Promise.all([
-        client.invalidateQueries({ queryKey: usersKey }),
-        client.invalidateQueries({ queryKey: historyKey }),
-      ]);
-      setSaved(true);
-      //code mode usuarios: devuelve el foco tras retirar la acción de desactivación.
-      requestAnimationFrame(() => {
-        (
-          document.getElementById('admin-edit-' + id) ??
-          document.querySelector<HTMLElement>('[data-page-heading]')
-        )?.focus();
-      });
-    },
     retry: false,
   });
   const [editing, setEditing] = useState<AdminRecord | 'new' | null>(null);
@@ -78,7 +52,6 @@ export function useUsersPage() {
 
   function open(record: AdminRecord | 'new', triggerId: string) {
     trigger.current = triggerId;
-    deactivate.reset();
     setSaved(false);
     setEditing(record);
   }
@@ -102,7 +75,6 @@ export function useUsersPage() {
     },
     query,
     canManage,
-    deactivate,
     currentUserId: user?.id,
     records,
     filtered,

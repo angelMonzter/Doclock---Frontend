@@ -42,6 +42,7 @@ export const mapDocument = (row: DocumentRow) => ({
     : row.fecha_subida.replace(' ', 'T') + 'Z',
 });
 type StorageRow = {
+  extensiones_adicionales?: string[];
   permitir_descargas?: number;
   permitir_reemplazar_archivos?: number;
   bytes_utilizados: number | string;
@@ -137,6 +138,7 @@ export const repositoryService: RepositoryService = {
           ? { allowReplacement: Boolean(storage.permitir_reemplazar_archivos) }
           : {}),
         extensions: [
+          ...(storage.extensiones_adicionales ?? []),
           ...new Set(
             types
               .filter((row) => Number(row.activo) === 1)

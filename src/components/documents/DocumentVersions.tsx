@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Pagination } from '@/components/ui/Pagination';
 import { usePagination } from '@/hooks/usePagination';
@@ -25,6 +25,9 @@ export function DocumentVersions({
   const [open, setOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [comment, setComment] = useState('');
+  const [phase, setPhase] = useState('');
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const canEdit = Boolean(
     user?.permissions.puede_editar_archivos && data.policy.allowReplacement,
@@ -55,7 +58,17 @@ export function DocumentVersions({
         if (!file) throw new Error('Selecciona un archivo.');
         const error = validateFile(file, data.policy);
         if (error) throw new Error(error);
-        await documentActionsService.replace(documentId, file, comment);
+        controller.current = new AbortController();
+        setPhase('Enviando versión…');
+        try {
+          await documentActionsService.replace(documentId, file, comment, {
+            signal: controller.current.signal,
+            phase: setPhase,
+          });
+        } finally {
+          controller.current = null;
+          setPhase('');
+        }
       } else if (operation.type === 'restore') {
         await documentActionsService.restoreVersion(documentId, operation.id!);
         setConfirmation(null);
@@ -85,6 +98,17 @@ export function DocumentVersions({
         </Notice>
       )}
       {action.error && <Notice tone="error">{action.error.message}</Notice>}
+      {phase && (
+        <p role="status">
+          {phase}{' '}
+          <Button
+            variant="secondary"
+            onClick={() => controller.current?.abort()}
+          >
+            Pausar / interrumpir
+          </Button>
+        </p>
+      )}
       {action.isSuccess && (
         <Notice tone="success">Operación completada.</Notice>
       )}

@@ -1,3 +1,4 @@
+import { DeactivateRecord } from '@/components/administration/DeactivateRecord';
 import { Pagination } from '@/components/ui/Pagination';
 import { Plus } from 'lucide-react';
 import { adminModules } from '@/config/administration';
@@ -63,14 +64,21 @@ export function MessagesPage() {
       id: 'actions',
       header: 'Acciones',
       cell: (record) => (
-        <Button
-          id={'admin-edit-' + record.id}
-          variant="ghost"
-          aria-label={'Editar ' + display(record, 'titulo')}
-          onClick={(event) => open(record, event.currentTarget.id)}
-        >
-          Editar
-        </Button>
+        <>
+          <Button
+            id={'admin-edit-' + record.id}
+            variant="ghost"
+            aria-label={'Editar ' + display(record, 'titulo')}
+            onClick={(event) => open(record, event.currentTarget.id)}
+          >
+            Editar
+          </Button>
+          <DeactivateRecord
+            module="messages"
+            record={record}
+            name={display(record, 'titulo')}
+          />
+        </>
       ),
     },
   ];

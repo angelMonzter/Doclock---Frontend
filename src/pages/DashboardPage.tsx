@@ -1,4 +1,5 @@
 import { workspaceAccess } from '@/config/workspaceAccess';
+import { UploadStatistics } from '@/components/documents/UploadStatistics';
 import {
   ArrowRight,
   ArrowUpFromLine,
@@ -100,6 +101,7 @@ export function DashboardPage() {
         </div>
       </section>
 
+      <UploadStatistics />
       <div className="dashboard-columns">
         <section className="panel recent-panel">
           <div className="section-heading">

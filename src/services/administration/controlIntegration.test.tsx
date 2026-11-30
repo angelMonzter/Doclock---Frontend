@@ -58,6 +58,7 @@ beforeEach(() => {
           sid_rol: 'ROLE000001',
           rol: 'Admin',
           puede_gestionar_categorias: permission,
+          puede_eliminar_archivos: permission,
           puede_gestionar_usuarios: permission,
           puede_ver_historial: permission,
           puede_gestionar_configuracion: permission,
@@ -275,6 +276,27 @@ it('conserva el permiso de configuración al editar un rol sin mostrar su casill
     requests.find((request) => request.method === 'PATCH')?.body
       .puede_gestionar_configuracion,
   ).toBe(1);
+});
+
+it('muestra y guarda un único permiso de eliminación para todas las tablas', async () => {
+  const user = userEvent.setup();
+  mount(<RolesPage />);
+  const create = await screen.findByRole('button', { name: 'Crear rol' });
+  await waitFor(() => expect(create.hasAttribute('disabled')).toBe(false));
+  await user.click(create);
+  await user.type(screen.getByLabelText('Nombre *'), 'Gestor');
+  expect(screen.getAllByRole('checkbox', { name: /^Eliminar/ })).toHaveLength(
+    1,
+  );
+  await user.click(screen.getByLabelText('Eliminar registros'));
+  await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  await screen.findByText('Cambios guardados correctamente.');
+  const body = requests.find((request) => request.method === 'POST')!.body;
+  expect(body.puede_eliminar_archivos).toBe(1);
+  expect(
+    Object.keys(body).filter((key) => key.startsWith('puede_eliminar_')),
+  ).toEqual(['puede_eliminar_archivos']);
+  expect(body.puede_vaciar_papelera).toBe(0);
 });
 
 it.each([
@@ -495,3 +517,27 @@ it('deshabilita edición de configuración sin permiso de administración', asyn
     requests.some((request) => request.path === '/configuracion/archivos'),
   ).toBe(true);
 });
+
+it.each([100_000_000, 1_000_000_000, 2_000_000_000, 3_000_000_000])(
+  'guarda el límite por archivo de %i bytes',
+  async (bytes) => {
+    const user = userEvent.setup();
+    mount(<RolesPage />);
+    const create = await screen.findByRole('button', { name: 'Crear rol' });
+    await waitFor(() => expect(create.hasAttribute('disabled')).toBe(false));
+    await user.click(create);
+    await user.type(screen.getByLabelText('Nombre *'), 'Prueba de tamaño');
+    await user.click(screen.getByLabelText('Subir archivos'));
+    await user.selectOptions(
+      screen.getByLabelText('Tamaño máximo por archivo'),
+      String(bytes),
+    );
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() =>
+      expect(
+        requests.find((request) => request.method === 'POST')?.body
+          .maximo_archivo_bytes,
+      ).toBe(bytes),
+    );
+  },
+);

@@ -6,6 +6,8 @@ import { extensionOf } from '@/models/documents';
 import { useRefreshDocuments } from '@/hooks/documents/useDocuments';
 import { useDocuments } from '@/hooks/documents/useDocuments';
 import type { DocumentFile, UploadRequest } from '@/types/documents';
+import type { PendingUpload } from '@/types/documentActions';
+import { uploadPartBytes } from '@/services/documents/resumableUploadService';
 
 export type QueuedFile = {
   id: string;
@@ -21,6 +23,8 @@ export function useUploadQueue() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [phase, setPhase] = useState('');
+  const [resume, setResume] = useState<PendingUpload | null>(null);
   const [result, setResult] = useState<DocumentFile[]>([]);
   const controller = useRef<AbortController | null>(null);
   const mounted = useRef(true);
@@ -66,7 +70,10 @@ export function useUploadQueue() {
         file,
         name: file.name,
         size: file.size,
-        title: file.name.replace(/\.[^.]+$/, '').slice(0, 150),
+        title:
+          resume?.files.find(
+            (item) => item.name === file.name && item.size === file.size,
+          )?.title ?? file.name.replace(/\.[^.]+$/, '').slice(0, 150),
         error: validateFile(file, policy),
       });
     }
@@ -91,9 +98,23 @@ export function useUploadQueue() {
     controller.current = requestController;
     setBusy(true);
     setProgress(0);
+    setPhase('');
     setError('');
     setResult([]);
     try {
+      const orderedFiles = resume
+        ? resume.files.map((expected) => {
+            const selected = files.find(
+              (item) =>
+                item.name === expected.name && item.size === expected.size,
+            );
+            if (!selected || files.length !== resume.files.length)
+              throw new Error(
+                'Selecciona todos los archivos originales de la carga pendiente.',
+              );
+            return selected;
+          })
+        : files;
       const latest = await query.refetch();
       if (latest.error) throw latest.error;
       if (!latest.data)
@@ -108,6 +129,8 @@ export function useUploadQueue() {
       if (!data.categories.some((item) => item.id === metadata.categoryId))
         throw new Error('Selecciona una categoría activa.');
       if (
+        !resume &&
+        !files.some((item) => item.size > uploadPartBytes) &&
         data.policy.capacityBytes !== null &&
         data.storageBytes +
           files.reduce((total, item) => total + item.size, 0) >
@@ -117,14 +140,21 @@ export function useUploadQueue() {
       const ids = await documentActionsService.upload(
         {
           ...metadata,
-          files: files.map((item) => ({ file: item.file, title: item.title })),
+          resumeId: resume?.id,
+          files: orderedFiles.map((item) => ({
+            file: item.file,
+            title: item.title,
+          })),
         },
         requestController.signal,
         (value) => {
           if (mounted.current) setProgress(value);
         },
+        (message) => {
+          if (mounted.current) setPhase(message);
+        },
       );
-      const created = files.map((item, index) => ({
+      const created = orderedFiles.map((item, index) => ({
         id: ids[index],
         title: item.title.trim(),
         originalName: item.name,
@@ -152,6 +182,7 @@ export function useUploadQueue() {
     }
   }
   function reset() {
+    setResume(null);
     setFiles([]);
     setResult([]);
     setError('');
@@ -167,12 +198,20 @@ export function useUploadQueue() {
     error,
     busy,
     progress,
+    phase,
     result,
     addFiles,
     remove,
     updateTitle,
     submit,
     reset,
+    prepareResume: (pending: PendingUpload) => {
+      reset();
+      setResume(pending);
+      setFeedback(
+        'Datos recuperados. Selecciona los mismos archivos para continuar la carga.',
+      );
+    },
     cancel: () => controller.current?.abort(),
   };
 }

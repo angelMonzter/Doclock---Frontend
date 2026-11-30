@@ -18,6 +18,8 @@ export function useRefreshDocuments() {
   return () =>
     Promise.all([
       client.invalidateQueries({ queryKey: documentsKey }),
+      client.invalidateQueries({ queryKey: ['uploadStatistics'] }),
+      client.invalidateQueries({ queryKey: ['pendingUploads'] }),
       client.invalidateQueries({ queryKey: historyKey }),
     ]);
 }

@@ -1,4 +1,5 @@
 //code mode control: formulario existente conectado a su endpoint real.
+import { useAuth } from '@/providers/AuthProvider';
 import { TextField } from '@/components/ui/TextField';
 import { TextareaField } from '@/components/ui/TextareaField';
 import { CheckboxField } from '@/components/ui/CheckboxField';
@@ -14,6 +15,7 @@ export type CategoryFormProps = {
 };
 
 export function CategoryForm({ record, onClose, onSaved }: CategoryFormProps) {
+  const { user } = useAuth();
   const { values, setValue, mutation } = useControlForm(
     'categories',
     record,
@@ -87,6 +89,10 @@ export function CategoryForm({ record, onClose, onSaved }: CategoryFormProps) {
       </div>
       <CheckboxField
         id="admin-categories-activo"
+        disabled={
+          Boolean(record?.values.activo) &&
+          !user?.permissions.puede_eliminar_archivos
+        }
         label="Activo"
         containerClassName="admin-checkbox"
         checked={Boolean(values.activo)}

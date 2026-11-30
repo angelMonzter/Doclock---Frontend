@@ -1,4 +1,5 @@
 import { workspaceAccess } from '@/config/workspaceAccess';
+import { PendingUploads } from '@/components/documents/PendingUploads';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextareaField } from '@/components/ui/TextareaField';
 import { useEffect, useRef, useState } from 'react';
@@ -96,6 +97,16 @@ export function UploadPage() {
       <PageHeader
         title="Un nuevo lugar para tus archivos"
         description="Selecciona tus documentos, organízalos y confirma su incorporación."
+      />
+      <PendingUploads
+        busy={queue.busy}
+        onResume={(pending) => {
+          queue.prepareResume(pending);
+          setCategory(pending.categoryId);
+          setDestination(pending.folderId ?? '');
+          setDescription(pending.description ?? '');
+          document.getElementById('upload-category')?.focus();
+        }}
       />
       <ol className="upload-steps" aria-label="Etapas de la carga">
         <li className="step-active">
@@ -281,21 +292,24 @@ export function UploadPage() {
               />
             </fieldset>
             <p className="demo-disclosure">
-              Los archivos se confirman juntos. Si se pierde la conexión, revisa
-              Documentos antes de repetir el envío.
+              Los archivos se confirman juntos. Las cargas mayores de 100 MiB se
+              envían por partes y pueden reanudarse durante 7 días seleccionando
+              los mismos archivos y datos. Las cargas pequeñas mantienen el
+              envío habitual.
             </p>
             <div className="upload-submit-row">
               <p role="status">
                 {queue.busy
-                  ? queue.progress >= 99
-                    ? 'Confirmando almacenamiento…'
-                    : `Enviando archivos: ${queue.progress}%`
+                  ? queue.phase ||
+                    (queue.progress >= 99
+                      ? 'Confirmando almacenamiento…'
+                      : `Enviando archivos: ${queue.progress}%`)
                   : `Archivos pendientes de confirmar: ${queue.files.length}`}
               </p>
               <div className="form-actions">
                 {queue.busy && (
                   <Button variant="secondary" onClick={queue.cancel}>
-                    Cancelar carga
+                    Pausar / interrumpir
                   </Button>
                 )}
                 <Button

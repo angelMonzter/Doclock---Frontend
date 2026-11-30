@@ -6,6 +6,7 @@ import {
 } from '@/services/auth/session';
 import { readAllPages, readPage } from '@/services/pagination';
 import type { DocumentActionsService } from '@/types/documentActions';
+import { resumableUpload, uploadPartBytes } from './resumableUploadService';
 
 //code mode S3: un solo lote HTTP conserva la atomicidad de la API.
 export const documentActionsService: DocumentActionsService = {
@@ -22,7 +23,12 @@ export const documentActionsService: DocumentActionsService = {
     ),
   trashPage: (request, signal) =>
     readPage('/archivos/papelera', request, signal),
-  upload(request, signal, progress) {
+  upload(request, signal, progress, phase) {
+    if (
+      request.resumeId ||
+      request.files.some(({ file }) => file.size > uploadPartBytes)
+    )
+      return resumableUpload(request, signal, progress, phase);
     const data = new FormData();
     request.files.forEach(({ file }) => data.append('archivos', file));
     data.append(
@@ -102,13 +108,29 @@ export const documentActionsService: DocumentActionsService = {
   },
   versions: (id) =>
     readAllPages('/archivos/' + encodeURIComponent(id) + '/versiones'),
-  async replace(id, file, comment) {
+  async replace(id, file, comment, options) {
+    if (file.size > uploadPartBytes) {
+      await resumableUpload(
+        {
+          files: [{ file, title: file.name.slice(0, 150) }],
+          categoryId: '',
+          folderId: null,
+          description: '',
+        },
+        options?.signal ?? new AbortController().signal,
+        () => {},
+        options?.phase,
+        { target: id, comment },
+      );
+      return;
+    }
     const body = new FormData();
     body.append('archivo', file);
     body.append('comentario', comment);
     await apiRequest('/archivos/' + encodeURIComponent(id) + '/versiones', {
       method: 'POST',
       body,
+      signal: options?.signal,
     });
   },
   async restoreVersion(id, versionId) {

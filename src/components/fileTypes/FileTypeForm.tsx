@@ -1,3 +1,4 @@
+import { useAuth } from '@/providers/AuthProvider';
 import { TextField } from '@/components/ui/TextField';
 import { TextareaField } from '@/components/ui/TextareaField';
 import { CheckboxField } from '@/components/ui/CheckboxField';
@@ -11,11 +12,8 @@ export type FileTypeFormProps = {
   onSaved: () => void;
 };
 
-export function FileTypeForm({
-  record,
-  onClose,
-  onSaved,
-}: FileTypeFormProps) {
+export function FileTypeForm({ record, onClose, onSaved }: FileTypeFormProps) {
+  const { user } = useAuth();
   const { values, setValue, mutation } = useAdministrationForm(
     'fileTypes',
     record,
@@ -51,6 +49,10 @@ export function FileTypeForm({
       />
       <CheckboxField
         id="admin-fileTypes-activo"
+        disabled={
+          Boolean(record?.values.activo) &&
+          !user?.permissions.puede_eliminar_archivos
+        }
         label="Activo"
         containerClassName="admin-checkbox"
         checked={Boolean(values.activo)}

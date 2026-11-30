@@ -2923,3 +2923,4 @@ LEFT JOIN carpetas AS c
     ON c.id_carpeta = a.sid_carpeta
 WHERE a.sid_carpeta IS NOT NULL
     AND c.id_carpeta IS NULL;
+-- Evolución 2026-11-25: después de instalar este esquema, ejecutar backend/scripts/preparar-evolucion.js.

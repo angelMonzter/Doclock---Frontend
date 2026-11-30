@@ -1,3 +1,4 @@
+import { DeactivateRecord } from '@/components/administration/DeactivateRecord';
 import { Pagination } from '@/components/ui/Pagination';
 //code mode control: consulta y guardado reales manteniendo la composición visual.
 import { Plus } from 'lucide-react';
@@ -69,15 +70,22 @@ export function CategoriesPage() {
       id: 'actions',
       header: 'Acciones',
       cell: (record) => (
-        <Button
-          id={'admin-edit-' + record.id}
-          disabled={!canWrite}
-          variant="ghost"
-          aria-label={'Editar ' + display(record, 'nombre')}
-          onClick={(event) => open(record, event.currentTarget.id)}
-        >
-          Editar
-        </Button>
+        <>
+          <Button
+            id={'admin-edit-' + record.id}
+            disabled={!canWrite}
+            variant="ghost"
+            aria-label={'Editar ' + display(record, 'nombre')}
+            onClick={(event) => open(record, event.currentTarget.id)}
+          >
+            Editar
+          </Button>
+          <DeactivateRecord
+            module="categories"
+            record={record}
+            name={display(record, 'nombre')}
+          />
+        </>
       ),
     },
   ];
