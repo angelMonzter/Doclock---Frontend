@@ -61,6 +61,7 @@ export function FileSettingsForm({
       <TextField
         id="admin-fileSettings-almacenamiento_maximo_bytes"
         label="Almacenamiento máximo (bytes)"
+        readOnly={Boolean(record?.values.crecimientoAutomatico)}
         type="number"
         value={String(values.almacenamiento_maximo_bytes ?? '')}
         onChange={(event) =>
@@ -69,7 +70,7 @@ export function FileSettingsForm({
         min={1}
         max={9007199254740991}
         step={1}
-        hint="Vacío significa sin límite configurado."
+        hint={record?.values.crecimientoAutomatico ? 'Capacidad automática. Los niveles se administran en código y base de datos.' : 'Vacío significa sin límite configurado.'}
       />
       <TextField
         id="admin-fileSettings-dias_papelera"

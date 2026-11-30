@@ -502,3 +502,11 @@ Esta secciÃ³n reemplaza las referencias anteriores a datos simulados para Cate
 
 - Pruebas de frontend cubren confirmaciÃ³n, cancelaciÃ³n/foco, permiso denegado y error/reintento. `scripts/trash-ui-check.cjs` intercepta HTTP para revisar 320/768/1024/1440 px e historial sin borrar datos reales.
 
+
+## Capacidad automática (2026-11-30)
+
+`StorageNotice` pertenece al módulo documental y lo consume exclusivamente `DashboardPage`. Recibe `usedBytes: number` y `policy: FilePolicy`; `policy.growth` es opcional y la ausencia de política conserva la vista anterior. Compone `Notice` sin cambiar estilos ni props compartidas. Oculto antes del 85 %, preaviso desde 85 %, confirmación persistente de la última ampliación y alerta de saturación desde 90 % del último nivel. No contiene controles nuevos ni cambia el foco; carga y error mantienen `RepositoryState`.
+
+El adaptador HTTP incorpora `StorageGrowth`; el dummy sigue independiente. `formatStorageBytes` se limita al indicador de AppShell, cifra del dashboard y avisos de capacidad: GB decimales. El formateo de archivos individuales permanece intacto. La cola permite que el servidor evalúe el crecimiento hasta el último nivel. `FileSettingsForm` mantiene sus props; el campo de cuota es de solo lectura cuando la API declara niveles automáticos. El adaptador administrativo omite esa cuota al guardar otros cambios para evitar sobrescribir una ampliación concurrente.
+
+Activación y extensión manual: `backend/docs/CRECIMIENTO_ALMACENAMIENTO.md`. La migración se aplicó el 2026-11-30 con autorización explícita del usuario; cuota inicial verificada de 50 GB y niveles 50/100/150 GB.

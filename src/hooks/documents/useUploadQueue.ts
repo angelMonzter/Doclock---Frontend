@@ -134,7 +134,7 @@ export function useUploadQueue() {
         data.policy.capacityBytes !== null &&
         data.storageBytes +
           files.reduce((total, item) => total + item.size, 0) >
-          data.policy.capacityBytes
+          (data.policy.growth?.maxBytes ?? data.policy.capacityBytes)
       )
         throw new Error('No hay capacidad suficiente.');
       const ids = await documentActionsService.upload(

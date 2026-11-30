@@ -1,6 +1,15 @@
 import type { DocumentSnapshot, Folder } from './documents';
 
+export type StorageGrowth = {
+  nextBytes: number | null;
+  maxBytes: number;
+  threshold: number;
+  reservedBytes: number;
+  lastExpansion: { fromBytes: number; toBytes: number; at: string } | null;
+};
+
 export type FilePolicy = {
+  growth?: StorageGrowth | null;
   extensions: readonly string[];
   maxBytes: number;
   maxFiles: number;

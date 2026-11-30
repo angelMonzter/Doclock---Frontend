@@ -30,6 +30,7 @@ function fromApi(module: ControlModule, row: ApiRow): AdminRecord {
           ? ''
           : value;
   }
+  if (module === 'fileSettings' && row.crecimiento_niveles) values.crecimientoAutomatico = true;
   return {
     id: String(row[identifiers[module]]),
     values,
@@ -44,6 +45,7 @@ export function controlPayload(
 ) {
   const data: Record<string, FieldValue | null> = {};
   for (const field of adminModules[module].fields) {
+    if (module === 'fileSettings' && values.crecimientoAutomatico && field.key === 'almacenamiento_maximo_bytes') continue;
     const value =
       typeof values[field.key] === 'string'
         ? String(values[field.key]).trim()

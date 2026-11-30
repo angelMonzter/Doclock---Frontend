@@ -541,3 +541,14 @@ it.each([100_000_000, 1_000_000_000, 2_000_000_000, 3_000_000_000])(
     );
   },
 );
+
+it('no reenvía una cuota automática antigua al guardar otros ajustes', () => {
+  const payload = controlPayload('fileSettings', {
+    ...defaultValues('fileSettings'),
+    crecimientoAutomatico: true,
+    almacenamiento_maximo_bytes: 50_000_000_000,
+    dias_papelera: 40,
+  });
+  expect(payload).not.toHaveProperty('almacenamiento_maximo_bytes');
+  expect(payload.dias_papelera).toBe(40);
+});

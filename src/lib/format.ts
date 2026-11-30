@@ -11,3 +11,9 @@ export function formatDate(value: string) {
     year: 'numeric',
   }).format(new Date(value));
 }
+
+// Cuotas de almacenamiento en GB decimales, igual que los niveles del servidor.
+export function formatStorageBytes(bytes: number) {
+  if (bytes < 1_000_000_000) return formatBytes(bytes);
+  return `${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 1 }).format(bytes / 1_000_000_000)} GB`;
+}

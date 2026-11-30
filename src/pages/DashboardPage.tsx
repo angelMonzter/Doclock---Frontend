@@ -1,3 +1,4 @@
+import { StorageNotice } from '@/components/documents/StorageNotice';
 import { workspaceAccess } from '@/config/workspaceAccess';
 import { UploadStatistics } from '@/components/documents/UploadStatistics';
 import {
@@ -17,7 +18,7 @@ import { useDocuments } from '@/hooks/documents/useDocuments';
 import { RepositoryState } from '@/components/documents/RepositoryState';
 import { DocumentCollection } from '@/components/documents/DocumentCollection';
 import { getSummary } from '@/models/documents';
-import { formatBytes, formatDate } from '@/lib/format';
+import { formatStorageBytes, formatDate } from '@/lib/format';
 
 export function DashboardPage() {
   const query = useDocuments();
@@ -96,11 +97,12 @@ export function DashboardPage() {
           <span>
             <HardDrive size={18} /> Espacio utilizado
           </span>
-          <strong>{formatBytes(data.storageBytes)}</strong>
+          <strong>{formatStorageBytes(data.storageBytes)}</strong>
           <small>Incluye versiones y papelera</small>
         </div>
       </section>
 
+      <StorageNotice usedBytes={data.storageBytes} policy={data.policy} />
       <UploadStatistics />
       <div className="dashboard-columns">
         <section className="panel recent-panel">

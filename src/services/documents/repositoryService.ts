@@ -1,6 +1,6 @@
 import { apiRequest } from '@/services/api';
 import { readAllPages } from '@/services/pagination';
-import type { RepositoryService, RepositorySnapshot } from '@/types/repository';
+import type { RepositoryService, RepositorySnapshot, StorageGrowth } from '@/types/repository';
 
 type CategoryRow = {
   id_categoria: string;
@@ -42,6 +42,7 @@ export const mapDocument = (row: DocumentRow) => ({
     : row.fecha_subida.replace(' ', 'T') + 'Z',
 });
 type StorageRow = {
+  crecimiento?: StorageGrowth | null;
   extensiones_adicionales?: string[];
   permitir_descargas?: number;
   permitir_reemplazar_archivos?: number;
@@ -131,6 +132,7 @@ export const repositoryService: RepositoryService = {
       })),
       storageBytes: Number(storage.bytes_utilizados),
       policy: {
+        ...(storage.crecimiento ? { growth: storage.crecimiento } : {}),
         ...(storage.permitir_descargas !== undefined
           ? { allowDownloads: Boolean(storage.permitir_descargas) }
           : {}),

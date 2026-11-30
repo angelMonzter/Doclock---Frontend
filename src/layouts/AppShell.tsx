@@ -16,7 +16,7 @@ import {
   History,
 } from 'lucide-react';
 import { Brand } from '@/components/brand/Brand';
-import { formatBytes } from '@/lib/format';
+import { formatStorageBytes } from '@/lib/format';
 import { brand } from '@/config/brand';
 
 type AppShellProps = {
@@ -138,8 +138,8 @@ export function AppShell({
                 : storageBytes === undefined
                   ? 'Calculando…'
                   : capacityBytes == null
-                    ? `${formatBytes(storageBytes)} · Sin límite configurado`
-                    : `${formatBytes(storageBytes)} de ${formatBytes(capacityBytes)}`}
+                    ? `${formatStorageBytes(storageBytes)} · Sin límite configurado`
+                    : `${formatStorageBytes(storageBytes)} de ${formatStorageBytes(capacityBytes)}`}
             </p>
             <progress
               aria-label="Uso del almacenamiento"
