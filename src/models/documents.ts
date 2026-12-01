@@ -15,7 +15,29 @@ export function validateFile(
   file: Pick<UploadItem, 'name' | 'size'>,
   policy: FilePolicy = filePolicy,
 ): string | null {
-  if (!policy.extensions.includes(extensionOf(file.name)))
+  if (policy.formatMode === 'exclusiones') {
+    const name = file.name
+      .normalize('NFKC')
+      .trim()
+      .replace(/[. ]+$/, '');
+    if (/[\\/\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069:]/u.test(name))
+      return 'Nombre de archivo inválido.';
+    const suffix = name.includes('.') ? name.split('.').at(-1) : 'dat';
+    if (!/^[a-z0-9]{1,10}$/i.test(suffix ?? ''))
+      return 'La extensión debe contener de 1 a 10 letras o números.';
+    if (
+      name
+        .toLowerCase()
+        .split('.')
+        .slice(1)
+        .some((ext) => policy.excludedExtensions?.includes(ext))
+    )
+      return 'No se permiten archivos de código, scripts o ejecutables.';
+  }
+  if (
+    policy.formatMode !== 'exclusiones' &&
+    !policy.extensions.includes(extensionOf(file.name))
+  )
     return 'Formato no permitido.';
   if (file.size <= 0) return 'El archivo está vacío.';
   if (file.size > policy.maxBytes)

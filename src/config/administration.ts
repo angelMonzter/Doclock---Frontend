@@ -216,7 +216,7 @@ export const adminModules: Record<ModuleId, ModuleDefinition> = {
     title: 'Tipos de archivo',
     singular: 'tipo de archivo',
     path: '/tipos-archivo',
-    description: 'Mantén el catálogo de formatos MIME permitidos.',
+    description: 'Consulta el catálogo descriptivo de formatos MIME.',
     unique: 'tipo_mime',
     columns: ['tipo_mime', 'descripcion', 'activo'],
     fields: [

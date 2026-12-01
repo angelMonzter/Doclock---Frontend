@@ -195,7 +195,11 @@ export function DocumentVersions({
             label="Nueva versión"
             type="file"
             required
-            accept={data.policy.extensions.map((ext) => '.' + ext).join(',')}
+            accept={
+              data.policy.formatMode === 'exclusiones'
+                ? undefined
+                : data.policy.extensions.map((ext) => '.' + ext).join(',')
+            }
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
           />
           <TextField

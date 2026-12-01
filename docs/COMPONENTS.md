@@ -532,3 +532,9 @@ Activación y extensión manual: `backend/docs/CRECIMIENTO_ALMACENAMIENTO.md`. L
 ### Controles en tarjetas y activación (2026-11-30)
 
 `DocumentsPage` compone cada tarjeta como un artículo: enlace de navegación y acciones independientes, sin botones dentro de enlaces. Reutiliza `FolderSafetyActions` con `compact = true`; el valor predeterminado sigue siendo false. `onBusyChange` ahora es opcional para consumidores sin formulario asociado. El modo compacto muestra Eliminar carpeta y el candado naranja, manteniendo confirmación, permisos, foco, carga y errores. `FolderActions` conserva el modo completo. La migración fue aplicada con autorización explícita del usuario; protección habilitada para ROLADMIN01.
+
+## Política abierta de formatos (2026-12-01)
+
+`FilePolicy` incorpora `formatMode?: 'exclusiones'` y `excludedExtensions?: readonly string[]`. El adaptador HTTP obtiene ambos desde `politica_formatos` de la API. Su ausencia conserva la política anterior para dummy y compatibilidad. `validateFile` mantiene tamaño y archivo vacío, normaliza nombres y aplica exclusiones también a extensiones intermedias. Archivos sin extensión conservan su nombre; el servidor registra extensión técnica dat. Se conserva la restricción del esquema de 1 a 10 caracteres alfanuméricos para extensiones.
+
+Consumidores revisados: `UploadDropzone` y `DocumentVersions` omiten accept en modo abierto; `UploadPage` no deshabilita la carga por un catálogo vacío. No se modificaron props, estilos, foco ni distribución. `FileTypesPage` explica que el catálogo es descriptivo y sus estados no autorizan cargas. Los límites y permisos anteriores se conservan. Pruebas de política cubren formatos especializados, comprimidos, mayúsculas, doble extensión y tamaños.

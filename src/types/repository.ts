@@ -9,6 +9,8 @@ export type StorageGrowth = {
 };
 
 export type FilePolicy = {
+  formatMode?: 'exclusiones';
+  excludedExtensions?: readonly string[];
   growth?: StorageGrowth | null;
   extensions: readonly string[];
   maxBytes: number;

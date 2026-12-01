@@ -49,6 +49,7 @@ export const mapDocument = (row: DocumentRow) => ({
 type StorageRow = {
   crecimiento?: StorageGrowth | null;
   extensiones_adicionales?: string[];
+  politica_formatos?: { modo: 'exclusiones'; excluidas: string[] };
   permitir_descargas?: number;
   permitir_reemplazar_archivos?: number;
   bytes_utilizados: number | string;
@@ -138,6 +139,12 @@ export const repositoryService: RepositoryService = {
       })),
       storageBytes: Number(storage.bytes_utilizados),
       policy: {
+        ...(storage.politica_formatos
+          ? {
+              formatMode: storage.politica_formatos.modo,
+              excludedExtensions: storage.politica_formatos.excluidas,
+            }
+          : {}),
         ...(storage.crecimiento ? { growth: storage.crecimiento } : {}),
         ...(storage.permitir_descargas !== undefined
           ? { allowDownloads: Boolean(storage.permitir_descargas) }

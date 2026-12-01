@@ -84,6 +84,12 @@ export function FileTypesPage() {
 
   return (
     <div className="admin-module">
+      <Notice>
+        Se permiten todos los formatos salvo código, scripts y ejecutables. Este
+        catálogo es descriptivo: activar o desactivar una entrada no autoriza ni
+        bloquea cargas. Los comprimidos se guardan sin revisar su contenido
+        interior.
+      </Notice>
       <PageHeader
         title={definition.title}
         description={definition.description}

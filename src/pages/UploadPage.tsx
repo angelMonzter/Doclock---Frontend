@@ -175,7 +175,11 @@ export function UploadPage() {
             </div>
             <UploadDropzone
               policy={policy}
-              disabled={disabled || !policy.extensions.length}
+              disabled={
+                disabled ||
+                (policy.formatMode !== 'exclusiones' &&
+                  !policy.extensions.length)
+              }
               onFiles={queue.addFiles}
             />
             {query.isError && (
@@ -184,9 +188,10 @@ export function UploadPage() {
             {!user?.permissions.puede_subir_archivos && (
               <Notice>No tienes permiso para subir archivos.</Notice>
             )}
-            {!policy.extensions.length && (
-              <Notice>No hay tipos de archivo activos permitidos.</Notice>
-            )}
+            {policy.formatMode !== 'exclusiones' &&
+              !policy.extensions.length && (
+                <Notice>No hay tipos de archivo activos permitidos.</Notice>
+              )}
             {queue.feedback && <Notice>{queue.feedback}</Notice>}
             <div
               ref={errorHeading}
@@ -314,7 +319,11 @@ export function UploadPage() {
                 )}
                 <Button
                   type="submit"
-                  disabled={disabled || !policy.extensions.length}
+                  disabled={
+                    disabled ||
+                    (policy.formatMode !== 'exclusiones' &&
+                      !policy.extensions.length)
+                  }
                 >
                   <Upload size={17} />
                   {queue.busy

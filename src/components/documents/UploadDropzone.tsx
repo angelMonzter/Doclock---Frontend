@@ -45,7 +45,11 @@ export function UploadDropzone({
         type="file"
         multiple
         disabled={disabled}
-        accept={policy.extensions.map((ext) => `.${ext}`).join(',')}
+        accept={
+          policy.formatMode === 'exclusiones'
+            ? undefined
+            : policy.extensions.map((ext) => `.${ext}`).join(',')
+        }
         aria-label="Seleccionar archivos desde tu equipo"
         onChange={(event) => {
           if (event.target.files) onFiles(event.target.files);
@@ -59,9 +63,7 @@ export function UploadDropzone({
       >
         Seleccionar archivos
       </Button>
-      <span>
-        Hasta {formatBytes(policy.maxBytes)} por archivo
-      </span>
+      <span>Hasta {formatBytes(policy.maxBytes)} por archivo</span>
     </div>
   );
 }
