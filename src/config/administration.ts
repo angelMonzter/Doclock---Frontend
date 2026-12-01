@@ -31,6 +31,8 @@ export const permissionLabels = {
   puede_eliminar_archivos: 'Eliminar registros',
   puede_vaciar_papelera: 'Vaciar papelera (eliminación definitiva)',
   puede_gestionar_carpetas: 'Gestionar carpetas',
+  puede_eliminar_carpetas: 'Eliminar carpetas y su contenido',
+  puede_proteger_carpetas: 'Proteger y desproteger carpetas',
   puede_gestionar_categorias: 'Gestionar categorías',
   puede_gestionar_usuarios: 'Gestionar usuarios',
   puede_ver_historial: 'Ver historial',

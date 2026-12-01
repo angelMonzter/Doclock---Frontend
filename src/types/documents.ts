@@ -1,4 +1,9 @@
-export type Folder = { id: string; name: string; parentId: string | null };
+export type Folder = {
+  id: string;
+  name: string;
+  parentId: string | null;
+  protected?: boolean;
+};
 export type Category = { id: string; name: string; color?: string | null };
 export type DocumentFile = {
   id: string;

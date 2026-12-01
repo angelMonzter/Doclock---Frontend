@@ -360,10 +360,12 @@ describe('login y usuarios reales', () => {
     setToken('token-real-simulado');
     mount();
     await screen.findByText('No tienes permiso para gestionar usuarios.');
-    expect(requests.map((request) => request.path)).toEqual([
-      '/auth/me',
-      '/configuracion/archivos/uso',
-    ]);
+    await waitFor(() =>
+      expect(requests.map((request) => request.path)).toEqual([
+        '/auth/me',
+        '/configuracion/archivos/uso',
+      ]),
+    );
   });
 
   it('un token vencido vuelve al login sin mostrar datos cacheados', async () => {

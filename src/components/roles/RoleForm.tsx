@@ -142,10 +142,25 @@ export function RoleForm({ record, onClose, onSaved }: RoleFormProps) {
           setValue('puede_ver_historial', event.target.checked)
         }
       />
+      {(['puede_eliminar_carpetas', 'puede_proteger_carpetas'] as const).map(
+        (permission) => (
+          <CheckboxField
+            key={permission}
+            id={'admin-roles-' + permission}
+            label={
+              permission === 'puede_eliminar_carpetas'
+                ? 'Eliminar carpetas y su contenido'
+                : 'Proteger y desproteger carpetas'
+            }
+            containerClassName="admin-checkbox"
+            checked={Boolean(values[permission])}
+            onChange={(event) => setValue(permission, event.target.checked)}
+          />
+        ),
+      )}
       <p className="muted-text admin-wide">
-        Eliminar registros permite eliminar archivos, carpetas y registros de
-        las tablas. Se conservan los permisos de acceso y gestión de cada módulo
-        y su historial.
+        Eliminar registros permite eliminar archivos y registros de las tablas.
+        Eliminar carpetas y su contenido tiene un permiso independiente. Tanto eliminar como proteger carpetas requieren Gestionar carpetas. Se conserva el historial de cada operación.
       </p>
       <CheckboxField
         id="admin-roles-puede_vaciar_papelera"

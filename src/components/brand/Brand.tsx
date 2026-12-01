@@ -1,4 +1,4 @@
-import logoSistema from '@/logo_sistema.png';
+import logoSistema from '@/logo_sistema_color.png';
 import logoSistemaWhite from '@/logo_sistema_white.png';
 import { cn } from '@/lib/utils';
 

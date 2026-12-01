@@ -1,3 +1,4 @@
+import { folderTrail } from '@/models/documents';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/TextField';
@@ -21,7 +22,11 @@ export function DocumentActions({
 }) {
   const { user } = useAuth();
   const canEdit = Boolean(user?.permissions.puede_editar_archivos);
-  const canDelete = Boolean(user?.permissions.puede_eliminar_archivos);
+  const protectedFolder = folderTrail(data.folders, document.folderId).find(
+    (folder) => folder.protected,
+  );
+  const canDelete =
+    Boolean(user?.permissions.puede_eliminar_archivos) && !protectedFolder;
   const [draft, setDraft] = useState(document);
   const [confirm, setConfirm] = useState(false);
   const notice = useRef<HTMLDivElement>(null);
@@ -127,6 +132,7 @@ export function DocumentActions({
             </SelectField>
             <SelectField
               label="Carpeta"
+              disabled={Boolean(protectedFolder)}
               value={draft.folderId ?? ''}
               onChange={(event) =>
                 setDraft({ ...draft, folderId: event.target.value || null })
@@ -146,8 +152,14 @@ export function DocumentActions({
         </form>
       </details>
       <DocumentVersions documentId={document.id} data={data} />
+      {protectedFolder && (
+        <p className="muted-text">
+          La carpeta «{protectedFolder.name}» está protegida: no puedes eliminar
+          ni mover este documento.
+        </p>
+      )}
       <div>
-        {!canDelete && (
+        {!user?.permissions.puede_eliminar_archivos && (
           <p className="muted-text">
             Tu rol no permite enviar documentos a papelera.
           </p>

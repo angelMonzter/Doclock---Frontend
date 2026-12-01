@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { DeactivateRecord } from '@/components/administration/DeactivateRecord';
 import { Pagination } from '@/components/ui/Pagination';
 import { Plus } from 'lucide-react';
@@ -57,7 +58,15 @@ export function MessagesPage() {
       id: 'activo',
       header: 'Activo',
       cell: (record) => (
-        <span className="admin-status">{display(record, 'activo')}</span>
+        <StatusBadge
+          active={
+            typeof record.values.activo === 'boolean'
+              ? record.values.activo
+              : undefined
+          }
+        >
+          {display(record, 'activo')}
+        </StatusBadge>
       ),
     },
     {

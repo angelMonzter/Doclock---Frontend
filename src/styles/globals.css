@@ -14,6 +14,11 @@
   --background: #fafbfe;
   --foreground: #25283b;
   --primary: #262c62;
+  --brand-accent: #f28705;
+  --status-active-ink: #286044;
+  --status-active-surface: #eaf5ee;
+  --status-inactive-ink: #a13d42;
+  --status-inactive-surface: #fbecee;
   --primary-foreground: #fff;
   --border: #d8dbe8;
   --ring: #505aa0;

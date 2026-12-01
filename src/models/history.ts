@@ -17,6 +17,8 @@ export const entityLabels: Record<string, string> = {
   mensajes: 'Mensajes',
 };
 export const actionLabels: Record<string, string> = {
+  proteger: 'Protección de carpeta',
+  desproteger: 'Desbloqueo de carpeta',
   crear: 'Creación',
   actualizar: 'Modificación',
   subir: 'Carga de archivo',
@@ -78,6 +80,7 @@ Object.assign(labels, {
   comentario: 'Comentario',
   fecha_eliminacion: 'Fecha de envío a papelera',
   en_purga: 'Eliminación definitiva solicitada',
+  protegida: 'Protección contra eliminación',
 });
 function display(value: unknown, key: string) {
   if (value == null || value === '') return 'Vacío';
@@ -85,7 +88,8 @@ function display(value: unknown, key: string) {
     key.startsWith('puede_') ||
     key.startsWith('permitir_') ||
     key === 'activo' ||
-    key === 'en_purga'
+    key === 'en_purga' ||
+    key === 'protegida'
   )
     return value ? 'Sí' : 'No';
   if (typeof value === 'boolean') return value ? 'Sí' : 'No';

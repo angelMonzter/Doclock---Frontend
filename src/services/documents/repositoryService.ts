@@ -1,6 +1,10 @@
 import { apiRequest } from '@/services/api';
 import { readAllPages } from '@/services/pagination';
-import type { RepositoryService, RepositorySnapshot, StorageGrowth } from '@/types/repository';
+import type {
+  RepositoryService,
+  RepositorySnapshot,
+  StorageGrowth,
+} from '@/types/repository';
 
 type CategoryRow = {
   id_categoria: string;
@@ -9,6 +13,7 @@ type CategoryRow = {
   color?: string | null;
 };
 type FolderRow = {
+  protegida?: number | boolean;
   id_carpeta: string;
   nombre: string;
   sid_carpeta_padre: string | null;
@@ -115,6 +120,7 @@ export const repositoryService: RepositoryService = {
         id: row.id_carpeta,
         name: row.nombre,
         parentId: row.sid_carpeta_padre,
+        protected: Number(row.protegida) === 1,
       })),
       categories: categories
         .filter((row) => Number(row.activo) === 1)

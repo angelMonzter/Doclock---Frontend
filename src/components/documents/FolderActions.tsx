@@ -6,7 +6,7 @@ import { Notice } from '@/components/ui/Notice';
 import { useAuth } from '@/providers/AuthProvider';
 import { useDocumentAction } from '@/hooks/documents/useDocumentAction';
 import { repositoryService } from '@/services/documents/repositoryService';
-import { documentActionsService } from '@/services/documents/documentActionsService';
+import { FolderSafetyActions } from './FolderSafetyActions';
 import { folderTrail } from '@/models/documents';
 import type { Folder } from '@/types/documents';
 
@@ -20,15 +20,22 @@ export function FolderActions({
 }) {
   const { user } = useAuth();
   const canManage = Boolean(user?.permissions.puede_gestionar_carpetas);
-  const canDelete =
-    canManage && Boolean(user?.permissions.puede_eliminar_archivos);
+  const [safetyBusy, setSafetyBusy] = useState(false);
+  const protectedBranch = folders.some(
+    (item) =>
+      item.protected &&
+      (folderTrail(folders, item.id).some(
+        (parent) => parent.id === folder.id,
+      ) ||
+        folderTrail(folders, folder.id).some(
+          (parent) => parent.id === item.id,
+        )),
+  );
   const [draft, setDraft] = useState(folder);
-  const [confirm, setConfirm] = useState(false);
-  const action = useDocumentAction(async (operation: 'save' | 'delete') => {
-    if (!canManage) return;
-    if (operation === 'save') await repositoryService.updateFolder(draft);
-    else if (canDelete)
-      await documentActionsService.remove('carpetas', folder.id);
+
+  const action = useDocumentAction(async () => {
+    if (!canManage || protectedBranch) return;
+    await repositoryService.updateFolder(draft);
   });
   return (
     <details className="panel">
@@ -43,11 +50,13 @@ export function FolderActions({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          action.mutate('save');
+          action.mutate();
         }}
       >
         <fieldset
-          disabled={action.isPending || !canManage}
+          disabled={
+            action.isPending || safetyBusy || !canManage || protectedBranch
+          }
           className="metadata-fields"
         >
           <TextField
@@ -85,34 +94,18 @@ export function FolderActions({
           </Button>
         </fieldset>
       </form>
-      {confirm ? (
-        <Notice>
-          Solo pueden enviarse a papelera carpetas vacías.
-          <div className="form-actions">
-            <Button
-              disabled={action.isPending || !canDelete}
-              onClick={() => action.mutate('delete')}
-            >
-              Confirmar envío a papelera
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={action.isPending}
-              onClick={() => setConfirm(false)}
-            >
-              Cancelar
-            </Button>
-          </div>
-        </Notice>
-      ) : (
-        <Button
-          variant="ghost"
-          disabled={action.isPending || !canDelete}
-          onClick={() => setConfirm(true)}
-        >
-          Enviar carpeta a papelera
-        </Button>
+      {protectedBranch && (
+        <p className="muted-text">
+          La protección de esta carpeta, una superior o una interior impide
+          cambiar su nombre y ubicación.
+        </p>
       )}
+      <FolderSafetyActions
+        folder={folder}
+        folders={folders}
+        busy={action.isPending}
+        onBusyChange={setSafetyBusy}
+      />
     </details>
   );
 }

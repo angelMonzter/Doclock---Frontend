@@ -1,3 +1,5 @@
+import { FolderProtectionBadge } from '@/components/documents/FolderProtectionBadge';
+import { FolderSafetyActions } from '@/components/documents/FolderSafetyActions';
 import { workspaceAccess } from '@/config/workspaceAccess';
 import { Pagination } from '@/components/ui/Pagination';
 import { useLocalPagination } from '@/hooks/useLocalPagination';
@@ -292,22 +294,36 @@ export function DocumentsPage() {
               />
               <div className="folder-grid">
                 {folders.map((item) => (
-                  <Link
-                    className="folder-tile"
-                    key={item.id}
-                    to={`/documentos?carpeta=${item.id}`}
-                  >
-                    <FolderClosed size={26} strokeWidth={1.5} />
-                    <strong>{item.name}</strong>
-                    <span>
-                      Archivos directos:{' '}
-                      {Number(
-                        data.summary?.folders.find((row) => row.id === item.id)
-                          ?.total ?? 0,
+                  <article className="folder-card" key={item.id}>
+                    <Link
+                      className="folder-tile"
+                      to={`/documentos?carpeta=${item.id}`}
+                    >
+                      <FolderClosed size={26} strokeWidth={1.5} />
+                      <strong>{item.name}</strong>
+                      {folderTrail(data.folders, item.id).some(
+                        (parent) => parent.protected,
+                      ) && (
+                        <FolderProtectionBadge inherited={!item.protected} />
                       )}
-                    </span>
-                    <ChevronRight className="folder-chevron" size={16} />
-                  </Link>
+                      <span>
+                        Archivos directos:{' '}
+                        {Number(
+                          data.summary?.folders.find(
+                            (row) => row.id === item.id,
+                          )?.total ?? 0,
+                        )}
+                      </span>
+                      <ChevronRight className="folder-chevron" size={16} />
+                    </Link>
+                    {user?.permissions.puede_gestionar_carpetas && (
+                      <FolderSafetyActions
+                        folder={item}
+                        folders={data.folders}
+                        compact
+                      />
+                    )}
+                  </article>
                 ))}
               </div>
               {!folders.length && (

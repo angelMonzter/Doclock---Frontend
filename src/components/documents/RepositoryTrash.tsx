@@ -42,8 +42,10 @@ export function RepositoryTrash() {
     >
       <summary>Papelera</summary>
       <p>
-        Los elementos conservan su espacio hasta la eliminación definitiva.
-        Restaura primero la carpeta de destino.
+        Los elementos conservan su espacio hasta la eliminación definitiva. Al
+        restaurar una carpeta se recupera el contenido enviado con ella.
+        Restaura primero la carpeta principal; los elementos que ya estaban en
+        papelera permanecen allí.
       </p>
       {query.isFetching && <p role="status">Consultando papelera…</p>}
       {query.error && (

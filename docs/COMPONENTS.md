@@ -510,3 +510,25 @@ Esta secciÃ³n reemplaza las referencias anteriores a datos simulados para Cate
 El adaptador HTTP incorpora `StorageGrowth`; el dummy sigue independiente. `formatStorageBytes` se limita al indicador de AppShell, cifra del dashboard y avisos de capacidad: GB decimales. El formateo de archivos individuales permanece intacto. La cola permite que el servidor evalúe el crecimiento hasta el último nivel. `FileSettingsForm` mantiene sus props; el campo de cuota es de solo lectura cuando la API declara niveles automáticos. El adaptador administrativo omite esa cuota al guardar otros cambios para evitar sobrescribir una ampliación concurrente.
 
 Activación y extensión manual: `backend/docs/CRECIMIENTO_ALMACENAMIENTO.md`. La migración se aplicó el 2026-11-30 con autorización explícita del usuario; cuota inicial verificada de 50 GB y niveles 50/100/150 GB.
+
+
+## Identidad PEXEA y estados de tablas (2026-11-30)
+
+- `StatusBadge` pertenece al sistema compartido (`components/ui`), sin dependencias de páginas, módulos ni servicios. Props: `active?: boolean` (sin valor: neutral) y `children: ReactNode` (etiqueta obligatoria). No tiene estado interno, eventos ni interacción; conserva el texto del consumidor y el punto decorativo se oculta a tecnologías de asistencia.
+- Consumidores: Usuarios, Roles, Categorías, Tipos de archivo y Mensajes. El booleano normalizado selecciona verde/rojo; valores no booleanos conservan la etiqueta existente con tono neutral. Consultas, filtros, permisos, formularios y mutaciones no cambian.
+- Los tokens `--status-active-*` y `--status-inactive-*` controlan exclusivamente estas etiquetas: fondos suaves, texto oscuro, sin depender solo del color. `--brand-accent` añade naranja a títulos PageHeader, navegación seleccionada y progreso de almacenamiento de AppShell. Los demás progresos conservan azul.
+- `Brand` conserva `inverse = false` y `className`; la variante normal utiliza el archivo original proporcionado `logo_sistema_color.png`, con proporción intacta. El login sobre fondo oscuro conserva su variante blanca para mantener contraste.
+- Se mantienen dimensiones, puntos de adaptación, foco, estados de carga/error y controles disabled. Formato: dos espacios, comillas simples y Prettier.
+
+## Protección y borrado de carpetas (2026-11-30)
+
+- `FolderSafetyActions` pertenece al módulo documental; lo compone `FolderActions`. Props: `folder: Folder`, `folders: Folder[]`, `busy = false`, `onBusyChange(busy: boolean)`. Coordina consulta del resumen, confirmación, mutación, error/reintento y foco. Escape cancela; cancelar devuelve el foco al control de origen. Confirmar permanece deshabilitado durante carga, error, protección o falta de permiso.
+- `FolderProtectionBadge` pertenece al mismo módulo. Prop `inherited = false`; lo consumen `DocumentsPage` y `FolderSafetyActions`. Presenta texto accesible junto al candado naranja `--brand-accent`, sin depender únicamente del color.
+- `FolderSafetyService` define el contrato tipado; `folderSafetyService` es el transporte HTTP. La revisión visual aislada sustituye servicios solo en `scripts/folder-safety-preview.tsx`; no conecta datos reales ni forma parte de la entrada de producción.
+- Consumidores afectados: `FolderActions` bloquea cambios de nombre y padre cuando la rama tiene protección; `DocumentActions` bloquea movimiento y eliminación bajo protección; `RepositoryTrash` explica restauración por lote. `RoleForm` permite configurar por separado eliminación y protección, ambas dependientes de gestionar carpetas.
+- Revisión visual con datos simulados a 1440 y 320 px: candado naranja, confirmación, carga, error, controles deshabilitados y foco. En móvil no hubo desbordamiento horizontal; consola sin errores en la revisión final. Pruebas automatizadas cubren carpeta vacía/con contenido, permisos, protección interior, desbloqueo y revisión caducada.
+- Activación pendiente y reglas del servidor: `backend/docs/PROTECCION_CARPETAS.md`. La migración no se ejecutó.
+
+### Controles en tarjetas y activación (2026-11-30)
+
+`DocumentsPage` compone cada tarjeta como un artículo: enlace de navegación y acciones independientes, sin botones dentro de enlaces. Reutiliza `FolderSafetyActions` con `compact = true`; el valor predeterminado sigue siendo false. `onBusyChange` ahora es opcional para consumidores sin formulario asociado. El modo compacto muestra Eliminar carpeta y el candado naranja, manteniendo confirmación, permisos, foco, carga y errores. `FolderActions` conserva el modo completo. La migración fue aplicada con autorización explícita del usuario; protección habilitada para ROLADMIN01.

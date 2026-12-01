@@ -35,3 +35,32 @@
   white-space: nowrap;
   border: 0;
 }
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.status-badge-active {
+  color: var(--status-active-ink);
+  background: var(--status-active-surface);
+}
+.status-badge-inactive {
+  color: var(--status-inactive-ink);
+  background: var(--status-inactive-surface);
+}
+.status-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}

@@ -136,6 +136,7 @@
   gap: 6px;
 }
 .workspace-sidebar nav a {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -155,6 +156,15 @@
   background: var(--surface-selected);
   font-weight: 600;
 }
+.workspace-sidebar nav a.active::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--brand-accent);
+}
 .sidebar-bottom {
   margin-top: auto;
   padding-top: 36px;
@@ -169,6 +179,15 @@
   display: inline-block;
   vertical-align: middle;
   margin-right: 8px;
+}
+.storage-summary progress {
+  accent-color: var(--brand-accent);
+}
+.storage-summary progress::-webkit-progress-value {
+  background: var(--brand-accent);
+}
+.storage-summary progress::-moz-progress-bar {
+  background: var(--brand-accent);
 }
 .storage-summary strong {
   font-size: 12px;
@@ -297,6 +316,20 @@
   color: var(--muted);
   font-size: 14px;
   margin: 10px 0 0;
+}
+.page-header h1 {
+  position: relative;
+  padding-inline-start: 14px;
+}
+.page-header h1::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.15em;
+  height: 1em;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--brand-accent);
 }
 .page-header h1:focus:not(:focus-visible) {
   outline: none;
@@ -1358,4 +1391,47 @@
 
 .document-actions .activity-list li {
   overflow-wrap: anywhere;
+}
+
+.folder-safety {
+  margin-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+.folder-protection-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--primary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.folder-protection-badge svg,
+.folder-lock-icon {
+  color: var(--brand-accent);
+  flex-shrink: 0;
+}
+.folder-tile > .folder-protection-badge {
+  color: var(--primary);
+}
+
+.folder-card {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+}
+.folder-card .folder-tile {
+  border-color: transparent;
+}
+.folder-safety-compact {
+  margin: 0;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border);
+}
+.folder-safety-compact .form-actions {
+  flex-wrap: wrap;
+}
+.folder-safety-compact .form-actions > button {
+  white-space: normal;
 }
