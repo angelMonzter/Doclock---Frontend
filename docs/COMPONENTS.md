@@ -538,3 +538,17 @@ Activación y extensión manual: `backend/docs/CRECIMIENTO_ALMACENAMIENTO.md`. L
 `FilePolicy` incorpora `formatMode?: 'exclusiones'` y `excludedExtensions?: readonly string[]`. El adaptador HTTP obtiene ambos desde `politica_formatos` de la API. Su ausencia conserva la política anterior para dummy y compatibilidad. `validateFile` mantiene tamaño y archivo vacío, normaliza nombres y aplica exclusiones también a extensiones intermedias. Archivos sin extensión conservan su nombre; el servidor registra extensión técnica dat. Se conserva la restricción del esquema de 1 a 10 caracteres alfanuméricos para extensiones.
 
 Consumidores revisados: `UploadDropzone` y `DocumentVersions` omiten accept en modo abierto; `UploadPage` no deshabilita la carga por un catálogo vacío. No se modificaron props, estilos, foco ni distribución. `FileTypesPage` explica que el catálogo es descriptivo y sus estados no autorizan cargas. Los límites y permisos anteriores se conservan. Pruebas de política cubren formatos especializados, comprimidos, mayúsculas, doble extensión y tamaños.
+
+## Papelera con seguimiento (2026-12-02)
+
+`RepositoryTrash` sigue siendo un módulo documental consumido por `DocumentsPage`. Compone `DataTable`, `Pagination`, `TextField`, `SelectField`, `Button`, `Notice` y `FolderProtectionBadge` sin cambiar sus contratos ni estilos compartidos. No se añadieron dependencias UI a servicios ni imports de módulos a components/ui.
+
+`TrashOperationsService` define listado, resumen persistente, confirmación, estado, recuperación y reintento. `trashOperationsService` implementa HTTP separado de la vista simulada `scripts/trash-progress-preview.tsx`. Los tipos están en `types/trashOperations.ts`. Búsqueda, filtros, orden y paginación se resuelven en el servidor. La selección se limpia al cambiar página/filtro y admite hasta 100 seleccionados; seleccionar una carpeta incluye descendientes elegibles. Tamaños por archivo incluyen versiones; carpetas evitan sumar de nuevo ese espacio.
+
+La interfaz consulta exclusivamente estado cada 2 segundos durante un máximo de 30 minutos mientras está visible y abierta. Termina al finalizar o ante error; Actualizar estado reanuda la observación. No repite la orden destructiva. Confirmación recibe foco, Escape cancela y devuelve foco al botón. Durante procesamiento no hay restauración ni nuevos borrados en esa vista. Última limpieza permite recuperar el seguimiento. Fallidos se reintentan por operación, sin incorporar elementos nuevos.
+
+La limpieza anterior se conserva si no existen las tablas nuevas. La API reciente informa available=false y la tabla utiliza EmptyTrashActions hasta la activación; no se bloquea la restauración. La migración y el worker separado se describen en backend/docs/PAPELERA_OPERACIONES.md.
+
+Revisión visual con fixtures: escritorio y 390 px, tabla desplazable por teclado, foco en confirmación, progreso y resultado, candado naranja. Sin desbordamiento de la página ni errores de consola. Pruebas cubren confirmación, permisos, recuperación, idempotencia, resumen obsoleto, protección, errores de S3 y reintento acotado.
+
+Activación local de papelera: migración aplicada el 2026-12-02 y worker iniciado con autorización explícita. No se ejecutaron eliminaciones de datos reales. Validación final: 117 pruebas frontend y 106 backend aprobadas; build correcto.

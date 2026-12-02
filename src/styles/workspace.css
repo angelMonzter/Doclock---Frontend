@@ -1435,3 +1435,9 @@
 .folder-safety-compact .form-actions > button {
   white-space: normal;
 }
+
+.trash-progress progress {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--primary);
+}
