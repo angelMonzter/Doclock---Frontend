@@ -74,7 +74,7 @@ const rows: TrashRow[] = [
   },
 ];
 let mode: TrashOperation['state'] = 'preparada';
-let ticks = 0;
+const simulateError = new URLSearchParams(location.search).has('error');
 trashOperationsService.list = async () => ({
   items: rows,
   total: 2,
@@ -84,16 +84,16 @@ trashOperationsService.list = async () => ({
 trashOperationsService.recent = async () => ({ id: null });
 trashOperationsService.prepare = async () => {
   mode = 'preparada';
-  ticks = 0;
   return { id: 'preview' };
 };
 trashOperationsService.confirm = async () => {
   mode = 'procesando';
+  await new Promise((resolve) => setTimeout(resolve, 700));
+  mode = 'terminada';
   return { id: 'preview' };
 };
 trashOperationsService.retry = async () => ({ id: 'preview' });
 trashOperationsService.status = async () => {
-  if (mode === 'procesando' && ++ticks > 3) mode = 'terminada';
   return {
     id: 'preview',
     state: mode,
@@ -102,7 +102,9 @@ trashOperationsService.status = async () => {
       state: index
         ? 'omitido'
         : mode === 'terminada'
-          ? 'eliminado'
+          ? simulateError
+            ? 'error'
+            : 'eliminado'
           : mode === 'procesando'
             ? 'eliminando'
             : 'pendiente',
@@ -118,8 +120,8 @@ trashOperationsService.status = async () => {
     counts: {
       pendiente: mode === 'preparada' ? 1 : 0,
       eliminando: mode === 'procesando' ? 1 : 0,
-      eliminado: mode === 'terminada' ? 1 : 0,
-      error: 0,
+      eliminado: mode === 'terminada' && !simulateError ? 1 : 0,
+      error: mode === 'terminada' && simulateError ? 1 : 0,
       omitido: 1,
     },
   };

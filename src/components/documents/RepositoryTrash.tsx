@@ -48,7 +48,6 @@ export function RepositoryTrash() {
   const [filter, setFilter] = useState(initial);
   const [selection, setSelection] = useState<string[]>([]);
   const [operationId, setOperationId] = useState<string | null>(null);
-  const [observedAt, setObservedAt] = useState(Date.now());
   const confirmation = useRef<HTMLDivElement>(null);
   const emptyButton = useRef<HTMLButtonElement>(null);
   const recent = useQuery({
@@ -64,13 +63,6 @@ export function RepositoryTrash() {
       trashOperationsService.status(operationId!, filter, signal),
     enabled: open && allowed && Boolean(operationId),
     retry: false,
-    refetchInterval: (query) =>
-      query.state.status !== 'error' &&
-      query.state.data?.state === 'procesando' &&
-      Date.now() - observedAt < 30 * 60_000
-        ? 2000
-        : false,
-    refetchIntervalInBackground: false,
   });
   const listing = useQuery({
     queryKey: ['documentTrash', user?.id, filter],
@@ -87,24 +79,27 @@ export function RepositoryTrash() {
       mode,
       keys,
     }: {
-      mode: 'prepare' | 'confirm' | 'retry';
+      mode: 'prepare' | 'confirm';
       keys?: string[] | null;
     }) => {
       if (!allowed) throw new Error('Tu rol no permite vaciar la papelera.');
       if (mode === 'prepare')
         return trashOperationsService.prepare(keys ?? null);
       if (!operationId) throw new Error('Consulta el resumen de eliminación.');
-      return mode === 'confirm'
-        ? trashOperationsService.confirm(operationId)
-        : trashOperationsService.retry(operationId);
+      return trashOperationsService.confirm(operationId);
     },
     onSuccess: async ({ id }) => {
       setOperationId(id);
-      setObservedAt(Date.now());
       setSelection([]);
       setFilter(initial);
       await client.invalidateQueries({ queryKey: ['trashOperation'] });
       await client.invalidateQueries({ queryKey: ['trashRecent'] });
+      await client.invalidateQueries({ queryKey: ['documentTrash'] });
+      await client.invalidateQueries({ queryKey: ['documents'] });
+    },
+    onError: () => {
+      void client.invalidateQueries({ queryKey: ['trashOperation'] });
+      void client.invalidateQueries({ queryKey: ['documentTrash'] });
     },
     retry: false,
   });
@@ -187,7 +182,6 @@ export function RepositoryTrash() {
           {error.message}
           <Button
             onClick={() => {
-              setObservedAt(Date.now());
               void (operationId ? operation.refetch() : listing.refetch());
             }}
           >
@@ -242,7 +236,6 @@ export function RepositoryTrash() {
               variant="secondary"
               onClick={() => {
                 setOperationId(recent.data!.id);
-                setObservedAt(Date.now());
                 setFilter(initial);
               }}
             >
@@ -277,12 +270,20 @@ export function RepositoryTrash() {
               }
               onClick={() => mutation.mutate({ mode: 'confirm' })}
             >
-              Confirmar eliminación definitiva
+              {mutation.isPending
+                ? 'Eliminando…'
+                : 'Confirmar eliminación definitiva'}
             </Button>
             <Button variant="secondary" disabled={busy} onClick={reset}>
               Cancelar
             </Button>
           </div>
+          {mutation.isPending && (
+            <p role="status">
+              Eliminando los elementos confirmados. Espera el resultado antes de
+              cerrar esta página.
+            </p>
+          )}
         </div>
       )}
       {operation.data && !prepared && (
@@ -291,52 +292,38 @@ export function RepositoryTrash() {
           className="folder-safety trash-progress"
         >
           <p role="status">
-            {working ? 'Eliminación en curso' : 'Revisión finalizada'}: {done}{' '}
-            de {operation.data.count} procesados.{' '}
+            {working
+              ? 'Eliminación sin resultado confirmado'
+              : 'Eliminación finalizada'}
+            : {done} de {operation.data.count} procesados.{' '}
             {operation.data.counts.eliminado} eliminados,{' '}
             {operation.data.counts.error} con error y{' '}
             {operation.data.counts.omitido} omitidos.
           </p>
-          <progress
-            aria-label="Elementos procesados"
-            value={done}
-            max={Math.max(operation.data.count, 1)}
-          />
-          <p>
-            {operation.data.current
-              ? `Ahora: ${operation.data.current}`
-              : working
-                ? 'Esperando confirmación del servidor. Si no avanza, contacta al administrador.'
-                : 'Las filas conservan el resultado confirmado por el servidor.'}
-          </p>
+          {(working || operation.data.counts.error > 0) && (
+            <Notice tone="error">
+              {working
+                ? 'No hay un resultado final confirmado. Actualiza el estado; si no cambia, vuelve a la papelera e inténtalo más tarde.'
+                : 'No se pudieron eliminar todos los elementos. Los fallidos se conservan en la papelera; inténtalo más tarde.'}
+            </Notice>
+          )}
           <div className="form-actions">
             <Button
               variant="secondary"
-              disabled={loading}
+              disabled={loading || busy}
               onClick={() => {
-                setObservedAt(Date.now());
                 void operation.refetch();
               }}
             >
               Actualizar estado
             </Button>
-            {!working && (
-              <Button variant="secondary" onClick={reset}>
-                Volver a la papelera
-              </Button>
-            )}
-            {!working && operation.data.counts.error > 0 && (
-              <Button
-                disabled={busy || !allowed}
-                onClick={() => mutation.mutate({ mode: 'retry' })}
-              >
-                Reintentar fallidos
-              </Button>
-            )}
+            <Button variant="secondary" disabled={busy} onClick={reset}>
+              Volver a la papelera
+            </Button>
           </div>
           <p className="muted-text">
-            La limpieza continúa aunque cierres esta página. Puedes volver a
-            consultar el resultado con Actualizar estado.
+            Solo los elementos con eliminación confirmada se retiran del
+            sistema.
           </p>
         </section>
       )}
